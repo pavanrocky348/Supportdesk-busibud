@@ -4,13 +4,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111827">
+  <meta name="theme-color" content="#f8fafc">
   <title>SupportDesk | Ticket Management</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="app-layout">
+<!-- LOGIN SCREEN -->
+<section id="loginView" class="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-icon">S</div>
+      <div>
+        <h2>SupportDesk</h2>
+        <span>WORKSPACE</span>
+      </div>
+    </div>
+
+    <div class="login-heading">
+      <h1>Welcome back</h1>
+      <p>Sign in to access your support workspace.</p>
+    </div>
+
+    <form id="loginForm">
+      <label for="loginEmail">Email address</label>
+      <input
+        id="loginEmail"
+        type="email"
+        placeholder="Enter your email"
+        autocomplete="username"
+        required
+      >
+
+      <label for="loginPassword">Password</label>
+      <input
+        id="loginPassword"
+        type="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+      >
+
+      <p id="loginError" class="login-error"></p>
+
+      <button type="submit" id="loginBtn" class="primary-btn">
+        Sign In
+      </button>
+    </form>
+
+    <p class="login-footer">Secure access · SupportDesk</p>
+  </div>
+</section>
+
+<!-- MAIN APPLICATION -->
+<div class="app-layout hidden" id="appLayout">
 
   <aside class="sidebar">
     <div class="brand">
@@ -52,7 +99,7 @@
     <div class="sidebar-bottom">
       <div class="profile-avatar">P</div>
       <div class="profile-info">
-        <strong>Support Agent</strong>
+        <strong id="agentName">Support Agent</strong>
         <span>Administrator</span>
       </div>
       <button id="logoutBtn" class="logout-btn" title="Logout">↪</button>
@@ -91,7 +138,6 @@
       </div>
 
       <div class="stats-grid">
-
         <div class="stat-card">
           <div class="stat-top">
             <span>Total Tickets</span>
@@ -127,7 +173,6 @@
           <h2 id="resolvedCount">0</h2>
           <p>Successfully completed</p>
         </div>
-
       </div>
 
       <div class="content-card">
@@ -157,7 +202,6 @@
           </table>
         </div>
       </div>
-
     </section>
 
     <section id="ticketsView" class="view hidden">
@@ -173,7 +217,8 @@
         </div>
 
         <div class="filter-bar">
-          <input id="ticketSearch" placeholder="Search by ID, customer or subject">
+          <input id="ticketSearch"
+            placeholder="Search by ID, customer or subject">
           <select id="priorityFilter">
             <option value="">All Priorities</option>
             <option>Urgent</option>
@@ -220,13 +265,16 @@
 
         <form id="ticketForm">
           <label>Customer Name</label>
-          <input id="customerName" required placeholder="Enter customer name">
+          <input id="customerName" required
+            placeholder="Enter customer name">
 
           <label>Customer Email</label>
-          <input id="customerEmail" type="email" required placeholder="Enter email address">
+          <input id="customerEmail" type="email" required
+            placeholder="Enter email address">
 
           <label>Ticket Subject</label>
-          <input id="ticketSubject" required placeholder="Briefly describe the issue">
+          <input id="ticketSubject" required
+            placeholder="Briefly describe the issue">
 
           <label>Description</label>
           <textarea id="ticketDescription" required rows="5"
@@ -253,7 +301,8 @@
           </div>
 
           <div class="form-actions">
-            <button type="button" class="secondary-btn" data-view="dashboard">
+            <button type="button" class="secondary-btn"
+              data-view="dashboard">
               Cancel
             </button>
             <button type="submit" class="primary-btn">
@@ -266,7 +315,9 @@
 
     <section id="detailView" class="view hidden">
       <div class="content-card">
-        <button class="text-btn" data-view="tickets">← Back to tickets</button>
+        <button class="text-btn" data-view="tickets">
+          ← Back to tickets
+        </button>
         <div id="ticketDetails"></div>
       </div>
     </section>
