@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172554">
+  <title>SupportDesk | Customer Support</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">S</span>
+        <span>SupportDesk</span>
+      </div>
+
+      <p class="nav-heading">WORKSPACE</p>
+      <nav>
+        <button class="nav-item active" data-view="dashboard">▦ Dashboard</button>
+        <button class="nav-item" data-view="all">▤ All Tickets</button>
+        <button class="nav-item" data-view="mine">♙ My Tickets</button>
+        <button class="nav-item" data-view="unassigned">○ Unassigned</button>
+        <button class="nav-item" data-view="high">⚑ High Priority</button>
+        <button class="nav-item" data-view="resolved">✓ Resolved</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="agent-avatar">A</div>
+        <div>
+          <strong>Support Agent</strong>
+          <small>Agent workspace</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Dashboard</h1>
+          <p>Manage and resolve customer requests.</p>
+        </div>
+        <button class="primary-button" id="create-ticket-btn">
+          + Create Ticket
+        </button>
+      </header>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <span>All Tickets</span>
+          <strong id="total-count">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Open</span>
+          <strong id="open-count">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>In Progress</span>
+          <strong id="progress-count">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Resolved</span>
+          <strong id="resolved-count">0</strong>
+        </article>
+      </section>
+
+      <section class="tickets-section">
+        <div class="section-header">
+          <div>
+            <h2 id="list-title">Recent Tickets</h2>
+            <p>Track and manage customer conversations.</p>
+          </div>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Search tickets..."
+          >
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Ticket</th>
+                <th>Customer</th>
+                <th>Subject</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+              </tr>
+            </thead>
+            <tbody id="ticket-list">
+              <tr>
+                <td colspan="6">Loading tickets...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="ticket-detail" class="ticket-detail" hidden></section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
