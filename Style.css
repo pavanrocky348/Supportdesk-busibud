@@ -1,4 +1,8 @@
 
+/* ==============================
+   SUPPORTDESK - MODERN THEME
+================================ */
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -7,11 +11,11 @@
 
 body {
   font-family: Arial, sans-serif;
-  background: #f5f7fb;
-  color: #172033;
+  background: #f5f6fa;
+  color: #202432;
 }
 
-button, input {
+button, input, textarea, select {
   font: inherit;
 }
 
@@ -24,10 +28,12 @@ button {
   min-height: 100vh;
 }
 
+/* SIDEBAR */
+
 .sidebar {
   width: 245px;
-  background: #172554;
-  color: white;
+  background: #17191f;
+  color: #fff;
   padding: 26px 16px;
   display: flex;
   flex-direction: column;
@@ -38,24 +44,24 @@ button {
   display: flex;
   align-items: center;
   gap: 11px;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: bold;
   margin-bottom: 45px;
   padding: 0 9px;
 }
 
 .brand-icon {
-  background: #38bdf8;
-  color: #082f49;
-  width: 34px;
-  height: 34px;
+  background: #22c55e;
+  color: #052e16;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
   border-radius: 10px;
 }
 
 .nav-heading {
-  color: #94a3b8;
+  color: #9297a3;
   font-size: 11px;
   letter-spacing: 1.4px;
   padding: 0 10px;
@@ -64,40 +70,45 @@ button {
 
 nav {
   display: grid;
-  gap: 7px;
+  gap: 8px;
 }
 
 .nav-item {
   border: 0;
   background: transparent;
-  color: #cbd5e1;
+  color: #c3c7d0;
   text-align: left;
-  padding: 13px 12px;
-  border-radius: 8px;
+  padding: 14px 12px;
+  border-radius: 9px;
   font-size: 14px;
+  transition: .2s;
 }
 
 .nav-item:hover,
 .nav-item.active {
-  background: #263b70;
-  color: white;
+  background: #30343d;
+  color: #fff;
+}
+
+.nav-item.active {
+  border-left: 3px solid #22c55e;
 }
 
 .sidebar-footer {
   margin-top: auto;
   padding: 18px 8px 0;
-  border-top: 1px solid #34446b;
+  border-top: 1px solid #363943;
   display: flex;
   align-items: center;
   gap: 11px;
 }
 
 .agent-avatar {
-  width: 36px;
-  height: 36px;
+  width: 37px;
+  height: 37px;
   border-radius: 50%;
-  background: #38bdf8;
-  color: #082f49;
+  background: #22c55e;
+  color: #052e16;
   display: grid;
   place-items: center;
   font-weight: bold;
@@ -113,10 +124,12 @@ nav {
 }
 
 .sidebar-footer small {
-  color: #a5b4fc;
+  color: #a5aab5;
   font-size: 11px;
   margin-top: 4px;
 }
+
+/* MAIN AREA */
 
 .main-content {
   flex: 1;
@@ -133,61 +146,90 @@ nav {
 }
 
 .topbar h1 {
-  font-size: 27px;
-  margin-bottom: 7px;
+  font-size: 28px;
+  margin-bottom: 8px;
+  color: #202432;
 }
 
 .topbar p,
 .section-header p {
-  color: #7b8497;
+  color: #858b98;
   font-size: 13px;
 }
 
+/* BUTTONS */
+
 .primary-button {
   border: 0;
-  background: #2563eb;
+  background: #16a34a;
   color: white;
-  padding: 12px 17px;
-  border-radius: 8px;
+  padding: 13px 18px;
+  border-radius: 9px;
   font-weight: bold;
+  transition: .2s;
 }
 
 .primary-button:hover {
-  background: #1d4ed8;
+  background: #15803d;
 }
+
+/* DASHBOARD CARDS */
 
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 17px;
+  gap: 18px;
   margin-bottom: 28px;
 }
 
 .stat-card {
-  background: white;
-  border: 1px solid #e7eaf0;
-  border-radius: 12px;
-  padding: 21px;
-  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+  border: 0;
+  border-radius: 14px;
+  padding: 23px;
+  box-shadow: 0 4px 14px rgba(20, 25, 40, .04);
+}
+
+.stat-card:nth-child(1) {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.stat-card:nth-child(2) {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.stat-card:nth-child(3) {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.stat-card:nth-child(4) {
+  background: #d1fae5;
+  color: #065f46;
 }
 
 .stat-card span {
   display: block;
-  color: #778197;
   font-size: 13px;
-  margin-bottom: 12px;
+  font-weight: 600;
+  margin-bottom: 13px;
+  opacity: .85;
 }
 
 .stat-card strong {
-  font-size: 29px;
+  font-size: 31px;
 }
+
+/* TICKET TABLE */
 
 .tickets-section,
 .ticket-detail {
-  background: white;
-  border: 1px solid #e7eaf0;
-  border-radius: 12px;
-  padding: 24px;
+  background: #fff;
+  border: 1px solid #e9ebf0;
+  border-radius: 14px;
+  padding: 25px;
+  box-shadow: 0 4px 15px rgba(20, 25, 40, .035);
 }
 
 .section-header {
@@ -195,24 +237,25 @@ nav {
   justify-content: space-between;
   align-items: center;
   gap: 15px;
-  margin-bottom: 22px;
+  margin-bottom: 23px;
 }
 
 .section-header h2 {
-  font-size: 18px;
-  margin-bottom: 6px;
+  font-size: 19px;
+  margin-bottom: 7px;
 }
 
 #search-input {
-  border: 1px solid #dce1eb;
-  border-radius: 8px;
-  padding: 11px 13px;
+  border: 1px solid #e0e3e9;
+  border-radius: 9px;
+  padding: 12px 14px;
   outline: none;
-  width: 220px;
+  width: 230px;
+  background: #fafbfc;
 }
 
 #search-input:focus {
-  border-color: #2563eb;
+  border-color: #16a34a;
 }
 
 .table-wrapper {
@@ -227,35 +270,38 @@ table {
 }
 
 th {
-  background: #f8fafc;
-  color: #778197;
+  background: #f7f8fa;
+  color: #747b89;
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
+  letter-spacing: .7px;
 }
 
 th, td {
-  padding: 16px 12px;
-  border-bottom: 1px solid #edf0f5;
+  padding: 17px 12px;
+  border-bottom: 1px solid #edf0f3;
   font-size: 13px;
 }
 
 td {
-  color: #344054;
+  color: #343a46;
 }
 
 .ticket-row {
   cursor: pointer;
+  transition: .15s;
 }
 
 .ticket-row:hover {
-  background: #f8fafc;
+  background: #f5faf6;
 }
+
+/* PRIORITY LABELS */
 
 .priority,
 .status {
   display: inline-block;
-  padding: 5px 9px;
+  padding: 6px 10px;
   border-radius: 20px;
   font-size: 11px;
   font-weight: bold;
@@ -276,14 +322,16 @@ td {
   color: #166534;
 }
 
+/* STATUS LABELS */
+
 .status-open {
   background: #dbeafe;
   color: #1d4ed8;
 }
 
 .status-in-progress {
-  background: #ede9fe;
-  color: #6d28d9;
+  background: #fef3c7;
+  color: #92400e;
 }
 
 .status-pending {
@@ -296,17 +344,156 @@ td {
   color: #15803d;
 }
 
+/* TICKET DETAILS */
+
 .ticket-detail {
-  margin-top: 24px;
+  margin-top: 25px;
 }
 
 .ticket-detail[hidden] {
   display: none;
 }
 
+.ticket-detail h2 {
+  font-size: 20px;
+}
+
+.ticket-detail h3 {
+  margin: 24px 0 14px;
+}
+
+.ticket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.ticket-actions button,
+.ticket-actions select,
+#close-detail {
+  padding: 11px 14px;
+  border: 1px solid #dfe3e9;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ticket-actions button:hover,
+#close-detail:hover {
+  background: #f0fdf4;
+  border-color: #16a34a;
+}
+
+/* CONVERSATION */
+
+.messages {
+  display: grid;
+  gap: 13px;
+  margin-bottom: 22px;
+}
+
+.message {
+  background: #eff6ff;
+  border-radius: 11px;
+  padding: 16px;
+  border-left: 4px solid #60a5fa;
+}
+
+.message p {
+  margin-top: 9px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.internal-note {
+  background: #fffbeb;
+  border-left: 4px solid #f59e0b;
+}
+
+#reply-form textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 14px;
+  border: 1px solid #dce1e8;
+  border-radius: 9px;
+  resize: vertical;
+  margin-bottom: 12px;
+  outline: none;
+}
+
+#reply-form textarea:focus {
+  border-color: #16a34a;
+}
+
+#reply-form label {
+  display: block;
+  margin-bottom: 15px;
+  font-size: 13px;
+}
+
+#reply-form button {
+  margin-top: 5px;
+}
+
+/* LOGIN SCREEN */
+
+.login-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #f3f5f7;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 34px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 10px 35px rgba(0,0,0,.08);
+}
+
+.login-card h1 {
+  color: #17191f;
+  margin-bottom: 9px;
+}
+
+.login-card p {
+  color: #7b8492;
+  margin-bottom: 22px;
+}
+
+.login-card label {
+  display: block;
+  font-size: 13px;
+  margin: 15px 0 7px;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce1e8;
+  border-radius: 9px;
+}
+
+.login-card button {
+  width: 100%;
+  margin-top: 22px;
+}
+
+.error-message {
+  margin-top: 15px;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+/* TABLET */
+
 @media (max-width: 900px) {
   .sidebar {
-    width: 190px;
+    width: 200px;
   }
 
   .main-content {
@@ -317,6 +504,8 @@ td {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* MOBILE */
 
 @media (max-width: 600px) {
   .app {
@@ -357,6 +546,7 @@ td {
   }
 
   .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
@@ -365,7 +555,7 @@ td {
   }
 
   .stat-card strong {
-    font-size: 24px;
+    font-size: 25px;
   }
 
   .section-header {
@@ -380,125 +570,6 @@ td {
   .tickets-section,
   .ticket-detail {
     padding: 15px;
-    
-/* Login screen */
-.login-screen {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: #f1f5f9;
-}
-
-.login-card {
-  width: 100%;
-  max-width: 400px;
-  padding: 32px;
-  background: white;
-  border-radius: 14px;
-  box-shadow: 0 8px 30px rgba(0,0,0,.08);
-}
-
-.login-card h1 {
-  color: #172554;
-  margin-bottom: 8px;
-}
-
-.login-card p {
-  color: #778197;
-  margin-bottom: 22px;
-}
-
-.login-card label {
-  display: block;
-  font-size: 13px;
-  margin: 15px 0 7px;
-}
-
-.login-card input {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #dce1eb;
-  border-radius: 8px;
-}
-
-.login-card button {
-  width: 100%;
-  margin-top: 22px;
-}
-
-.error-message {
-  margin-top: 15px;
-  color: #dc2626;
-  font-size: 13px;
-}
-
-.ticket-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 20px 0;
-}
-
-.ticket-actions button,
-.ticket-actions select,
-#close-detail {
-  padding: 10px 13px;
-  border: 1px solid #dce1eb;
-  border-radius: 7px;
-  background: white;
-}
-
-.ticket-detail h3 {
-  margin: 22px 0 12px;
-}
-
-.messages {
-  display: grid;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.message {
-  background: #f1f5f9;
-  padding: 15px;
-  border-radius: 9px;
-}
-
-.message p {
-  margin-top: 8px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.internal-note {
-  background: #fff7ed;
-  border-left: 4px solid #f59e0b;
-}
-
-#reply-form textarea {
-  width: 100%;
-  min-height: 100px;
-  padding: 13px;
-  border: 1px solid #dce1eb;
-  border-radius: 8px;
-  resize: vertical;
-  margin-bottom: 12px;
-}
-
-#reply-form label {
-  display: block;
-  margin-bottom: 15px;
-  font-size: 13px;
-}
-
-#reply-form button {
-  margin-top: 5px;
-}
-
-@media (max-width: 600px) {
-  .login-card {
-    padding: 24px;
   }
 
   .ticket-actions {
@@ -509,7 +580,8 @@ td {
   .ticket-actions select {
     width: 100%;
   }
-}
 
+  .login-card {
+    padding: 25px;
   }
 }
