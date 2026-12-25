@@ -1,4 +1,4 @@
 window.SUPPORTDESK_CONFIG = {
-  supabaseUrl: "https://abcdefgh.supabase.co",
+  supabaseUrl: "https://gmtcohxkafiapebdzrxo.supabase.co",
   supabaseAnonKey: "sb_publishable_xxxxxxxxx"
 };
