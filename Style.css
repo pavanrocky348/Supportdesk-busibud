@@ -585,3 +585,24 @@ td {
     padding: 25px;
   }
 }
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+}
+
+.app {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+}
+
+.sidebar {
+  flex: 0 0 245px;
+}
+
+.main-content {
+  flex: 1 1 auto;
+  width: calc(100% - 245px);
+  min-width: 0;
+}
