@@ -1,20 +1,17 @@
 
-const { createClient } = supabase;
+const SUPABASE_URL = window.SUPABASE_URL;
+const SUPABASE_KEY = window.SUPABASE_KEY;
 
-const client = createClient(
-  window.SUPPORTDESK_CONFIG.supabaseUrl,
-  window.SUPPORTDESK_CONFIG.supabaseAnonKey
-);
+const CURRENT_USER = "Support Agent";
 
-let currentUser = null;
 let tickets = [];
 let currentView = "dashboard";
-let selectedTicket = null;
+let currentTicket = null;
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, char => ({
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
@@ -23,351 +20,347 @@ function escapeHTML(value = "") {
   })[char]);
 }
 
-function showLogin() {
-  document.body.innerHTML = `
-    <div class="login-screen">
-      <form id="login-form" class="login-card">
-        <h1>SupportDesk</h1>
-        <p>Agent workspace login</p>
-        <label>Email</label>
-        <input id="login-email" type="email" required>
-        <label>Password</label>
-        <input id="login-password" type="password" required>
-        <button class="primary-button" type="submit">Sign in</button>
-        <p id="login-error" class="error-message"></p>
-      </form>
-    </div>`;
-
-  $("login-form").addEventListener("submit", signIn);
+function getHeaders() {
+  return {
+    "apikey": SUPABASE_KEY,
+    "Authorization": `Bearer ${SUPABASE_KEY}`,
+    "Content-Type": "application/json"
+  };
 }
 
-async function signIn(event) {
-  event.preventDefault();
+function getStatusClass(status) {
+  return "status-" + String(status).toLowerCase();
+}
 
-  const email = $("login-email").value.trim();
-  const password = $("login-password").value;
-  $("login-error").textContent = "Signing in...";
+function getPriorityClass(priority) {
+  return "priority-" + String(priority).toLowerCase();
+}
 
-  const { error } = await client.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    $("login-error").textContent = error.message;
-    return;
+async function apiRequest(path, options = {}) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
+    throw new Error("Supabase configuration is missing.");
   }
 
-  location.reload();
-}
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/${path}`,
+    {
+      ...options,
+      headers: {
+        ...getHeaders(),
+        ...options.headers
+      }
+    }
+  );
 
-async function signOut() {
-  await client.auth.signOut();
-  location.reload();
+  if (!response.ok) {
+    const error = await response.text();
+    throw new Error(error);
+  }
+
+  if (response.status === 204) return null;
+
+  return response.json();
 }
 
 async function loadTickets() {
-  const { data, error } = await client
-    .from("tickets")
-    .select("*")
-    .order("created_at", { ascending: false });
+  try {
+    tickets = await apiRequest(
+      "tickets?select=*&order=created_at.desc"
+    );
 
-  if (error) {
-    alert("Unable to load tickets: " + error.message);
-    return;
+    renderDashboard();
+    renderTickets();
+  } catch (error) {
+    console.error(error);
+    alert("Unable to load tickets. Check Supabase configuration and table permissions.");
   }
-
-  tickets = data || [];
-  updateStats();
-  renderTickets();
 }
 
-function updateStats() {
-  $("total-count").textContent = tickets.length;
-  $("open-count").textContent =
+function renderDashboard() {
+  $("totalCount").textContent = tickets.length;
+
+  $("openCount").textContent =
     tickets.filter(t => t.status === "Open").length;
-  $("progress-count").textContent =
-    tickets.filter(t => t.status === "In Progress").length;
-  $("resolved-count").textContent =
+
+  $("mineCount").textContent =
+    tickets.filter(t => t.assigned_to === CURRENT_USER).length;
+
+  $("resolvedCount").textContent =
     tickets.filter(t => t.status === "Resolved").length;
-}
 
-function getVisibleTickets() {
-  const query = $("search-input").value.toLowerCase();
-
-  return tickets.filter(ticket => {
-    const matchesSearch = [
-      ticket.ticket_number,
-      ticket.customer_name,
-      ticket.customer_email,
-      ticket.subject
-    ].some(value => String(value || "").toLowerCase().includes(query));
-
-    const matchesView =
-      currentView === "dashboard" || currentView === "all"
-        ? true
-        : currentView === "mine"
-        ? ticket.assigned_to === currentUser.id
-        : currentView === "unassigned"
-        ? !ticket.assigned_to
-        : currentView === "high"
-        ? ticket.priority === "High"
-        : currentView === "resolved"
-        ? ticket.status === "Resolved"
-        : true;
-
-    return matchesSearch && matchesView;
-  });
+  $("recentTickets").innerHTML =
+    tickets.slice(0, 6).map(t => `
+      <tr>
+        <td><strong>${escapeHTML(t.ticket_id)}</strong></td>
+        <td>${escapeHTML(t.customer_name)}</td>
+        <td>${escapeHTML(t.subject)}</td>
+        <td><span class="priority ${getPriorityClass(t.priority)}">${escapeHTML(t.priority)}</span></td>
+        <td><span class="status ${getStatusClass(t.status)}">${escapeHTML(t.status)}</span></td>
+        <td>${escapeHTML(t.assigned_to || "Unassigned")}</td>
+      </tr>
+    `).join("") || `
+      <tr><td colspan="6">No tickets created yet.</td></tr>
+    `;
 }
 
 function renderTickets() {
-  const visible = getVisibleTickets();
+  const search = (
+    $("ticketSearch")?.value ||
+    $("globalSearch")?.value ||
+    ""
+  ).toLowerCase();
 
-  $("ticket-list").innerHTML = visible.length
-    ? visible.map(ticket => `
-      <tr class="ticket-row" data-id="${ticket.id}">
-        <td>#${ticket.ticket_number}</td>
-        <td>${escapeHTML(ticket.customer_name)}</td>
-        <td>${escapeHTML(ticket.subject)}</td>
-        <td>
-          <span class="priority priority-${ticket.priority.toLowerCase()}">
-            ${escapeHTML(ticket.priority)}
-          </span>
-        </td>
-        <td>
-          <span class="status status-${ticket.status.toLowerCase().replaceAll(" ", "-")}">
-            ${escapeHTML(ticket.status)}
-          </span>
-        </td>
-        <td>${ticket.assigned_to ? "Assigned" : "Unassigned"}</td>
-      </tr>
-    `).join("")
-    : `<tr><td colspan="6">No tickets found.</td></tr>`;
+  const priority = $("priorityFilter")?.value || "";
+  const status = $("statusFilter")?.value || "";
 
-  document.querySelectorAll(".ticket-row").forEach(row => {
-    row.addEventListener("click", () => openTicket(row.dataset.id));
-  });
-}
+  let filtered = tickets.filter(t => {
+    const matchesSearch =
+      [t.ticket_id, t.customer_name, t.subject]
+        .some(value => String(value || "").toLowerCase().includes(search));
 
-async function createTicket() {
-  const customer_name = prompt("Customer name:");
-  if (!customer_name) return;
-
-  const customer_email = prompt("Customer email:");
-  if (!customer_email) return;
-
-  const subject = prompt("Ticket subject:");
-  if (!subject) return;
-
-  const description = prompt("Describe the issue:");
-  if (!description) return;
-
-  const priority = prompt("Priority: Low, Medium or High", "Medium");
-  if (!["Low", "Medium", "High"].includes(priority)) {
-    alert("Please enter Low, Medium or High.");
-    return;
-  }
-
-  const { error } = await client.from("tickets").insert({
-    customer_name,
-    customer_email,
-    subject,
-    description,
-    priority,
-    created_by: currentUser.id
+    return matchesSearch &&
+      (!priority || t.priority === priority) &&
+      (!status || t.status === status);
   });
 
-  if (error) {
-    alert("Could not create ticket: " + error.message);
-    return;
+  if (currentView === "mine") {
+    filtered = filtered.filter(t => t.assigned_to === CURRENT_USER);
   }
 
-  await loadTickets();
-  alert("Ticket created successfully!");
-}
-
-async function openTicket(id) {
-  const ticket = tickets.find(t => t.id === id);
-  if (!ticket) return;
-
-  selectedTicket = ticket;
-
-  const { data: messages, error } = await client
-    .from("ticket_messages")
-    .select("*")
-    .eq("ticket_id", id)
-    .order("created_at");
-
-  if (error) {
-    alert(error.message);
-    return;
+  if (currentView === "pending") {
+    filtered = filtered.filter(t => t.status === "Pending");
   }
 
-  $("ticket-detail").hidden = false;
-  $("ticket-detail").innerHTML = `
-    <div class="section-header">
-      <div>
-        <h2>#${ticket.ticket_number} — ${escapeHTML(ticket.subject)}</h2>
-        <p>${escapeHTML(ticket.customer_name)} · ${escapeHTML(ticket.customer_email)}</p>
-      </div>
-      <button id="close-detail">Close</button>
-    </div>
+  if (currentView === "resolved") {
+    filtered = filtered.filter(t => t.status === "Resolved");
+  }
 
-    <p><strong>Issue:</strong> ${escapeHTML(ticket.description)}</p>
-
-    <p><strong>Priority:</strong> ${escapeHTML(ticket.priority)}</p>
-
-    <div class="ticket-actions">
-      <button id="claim-ticket">Assign to me</button>
-      <select id="status-select">
-        ${["Open", "In Progress", "Pending", "Resolved"].map(status =>
-          `<option ${ticket.status === status ? "selected" : ""}>${status}</option>`
-        ).join("")}
-      </select>
-      <button id="save-status">Update status</button>
-    </div>
-
-    <h3>Conversation</h3>
-
-    <div class="messages">
-      ${messages.map(message => `
-        <div class="message ${message.is_internal_note ? "internal-note" : ""}">
-          <strong>${message.is_internal_note ? "Private note" : "Reply"}</strong>
-          <p>${escapeHTML(message.body)}</p>
-        </div>
-      `).join("")}
-    </div>
-
-    <form id="reply-form">
-      <textarea id="reply-body" required placeholder="Write a reply or internal note..."></textarea>
-      <label>
-        <input type="checkbox" id="internal-note">
-        Private internal note
-      </label>
-      <button class="primary-button" type="submit">Send message</button>
-    </form>
+  $("ticketTable").innerHTML = filtered.map(t => `
+    <tr>
+      <td><strong>${escapeHTML(t.ticket_id)}</strong></td>
+      <td>${escapeHTML(t.customer_name)}</td>
+      <td>${escapeHTML(t.subject)}</td>
+      <td><span class="priority ${getPriorityClass(t.priority)}">${escapeHTML(t.priority)}</span></td>
+      <td><span class="status ${getStatusClass(t.status)}">${escapeHTML(t.status)}</span></td>
+      <td>${escapeHTML(t.assigned_to || "Unassigned")}</td>
+      <td>
+        <button class="table-action" data-open="${escapeHTML(t.id)}">
+          View
+        </button>
+      </td>
+    </tr>
+  `).join("") || `
+    <tr><td colspan="7">No matching tickets found.</td></tr>
   `;
+}
 
-  $("close-detail").onclick = () => {
-    $("ticket-detail").hidden = true;
-    selectedTicket = null;
+function showView(view) {
+  currentView = view;
+
+  document.querySelectorAll(".view").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  const section = view === "detail"
+    ? $("detailView")
+    : $(view + "View");
+
+  if (section) section.classList.remove("hidden");
+
+  document.querySelectorAll(".nav-item").forEach(item => {
+    item.classList.toggle(
+      "active",
+      item.dataset.view === view
+    );
+  });
+
+  const titles = {
+    dashboard: "Dashboard",
+    tickets: "All Tickets",
+    mine: "Assigned to Me",
+    pending: "Pending Tickets",
+    resolved: "Resolved Tickets",
+    create: "Create Ticket",
+    detail: "Ticket Details"
   };
 
-  $("claim-ticket").onclick = claimTicket;
-  $("save-status").onclick = updateStatus;
-  $("reply-form").onsubmit = sendMessage;
+  $("pageTitle").textContent = titles[view] || "SupportDesk";
 
-  $("ticket-detail").scrollIntoView({ behavior: "smooth" });
-}
-
-async function claimTicket() {
-  if (!selectedTicket) return;
-
-  const { error } = await client
-    .from("tickets")
-    .update({ assigned_to: currentUser.id })
-    .eq("id", selectedTicket.id);
-
-  if (error) {
-    alert(error.message);
-    return;
+  if (["tickets", "mine", "pending", "resolved"].includes(view)) {
+    $("ticketHeading").textContent = titles[view];
+    renderTickets();
   }
-
-  alert("Ticket assigned to you.");
-  await loadTickets();
-  await openTicket(selectedTicket.id);
 }
 
-async function updateStatus() {
-  if (!selectedTicket) return;
-
-  const status = $("status-select").value;
-
-  const { error } = await client
-    .from("tickets")
-    .update({ status, updated_at: new Date().toISOString() })
-    .eq("id", selectedTicket.id);
-
-  if (error) {
-    alert(error.message);
-    return;
-  }
-
-  const id = selectedTicket.id;
-  await loadTickets();
-  await openTicket(id);
-}
-
-async function sendMessage(event) {
+async function createTicket(event) {
   event.preventDefault();
 
-  if (!selectedTicket) return;
+  const ticket = {
+    ticket_id: "SD-" + Date.now(),
+    customer_name: $("customerName").value.trim(),
+    customer_email: $("customerEmail").value.trim(),
+    subject: $("ticketSubject").value.trim(),
+    description: $("ticketDescription").value.trim(),
+    priority: $("ticketPriority").value,
+    status: $("ticketStatus").value,
+    assigned_to: null
+  };
 
-  const body = $("reply-body").value.trim();
-  if (!body) return;
-
-  const is_internal_note = $("internal-note").checked;
-
-  const { error } = await client
-    .from("ticket_messages")
-    .insert({
-      ticket_id: selectedTicket.id,
-      sender_id: currentUser.id,
-      body,
-      is_internal_note
+  try {
+    await apiRequest("tickets", {
+      method: "POST",
+      headers: { "Prefer": "return=minimal" },
+      body: JSON.stringify(ticket)
     });
 
-  if (error) {
-    alert(error.message);
-    return;
-  }
+    $("ticketForm").reset();
 
-  await openTicket(selectedTicket.id);
+    await loadTickets();
+    showView("tickets");
+
+    alert("Ticket created successfully!");
+  } catch (error) {
+    console.error(error);
+    alert("Ticket creation failed: " + error.message);
+  }
 }
 
-function setupNavigation() {
-  document.querySelectorAll(".nav-item").forEach(button => {
-    button.addEventListener("click", () => {
-      currentView = button.dataset.view;
+async function updateTicket(id, changes) {
+  try {
+    await apiRequest(
+      `tickets?id=eq.${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        headers: { "Prefer": "return=minimal" },
+        body: JSON.stringify(changes)
+      }
+    );
 
-      document.querySelectorAll(".nav-item").forEach(item =>
-        item.classList.remove("active")
+    await loadTickets();
+
+    if (currentTicket) {
+      const updated = tickets.find(
+        t => String(t.id) === String(id)
       );
 
-      button.classList.add("active");
+      if (updated) openTicket(updated.id);
+    }
+  } catch (error) {
+    console.error(error);
+    alert("Unable to update ticket: " + error.message);
+  }
+}
 
-      const titles = {
-        dashboard: "Dashboard",
-        all: "All Tickets",
-        mine: "My Tickets",
-        unassigned: "Unassigned Tickets",
-        high: "High Priority",
-        resolved: "Resolved Tickets"
-      };
+async function assignToMe(id) {
+  await updateTicket(id, {
+    assigned_to: CURRENT_USER
+  });
+}
 
-      $("page-title").textContent = titles[currentView];
-      $("list-title").textContent = titles[currentView];
-      $("ticket-detail").hidden = true;
+function openTicket(id) {
+  const ticket = tickets.find(
+    t => String(t.id) === String(id)
+  );
 
-      renderTickets();
+  if (!ticket) return;
+
+  currentTicket = ticket;
+
+  $("ticketDetails").innerHTML = `
+    <div class="section-heading" style="margin-top:25px">
+      <div>
+        <h2>${escapeHTML(ticket.subject)}</h2>
+        <p>${escapeHTML(ticket.ticket_id)} · ${escapeHTML(ticket.customer_name)}</p>
+      </div>
+      <span class="status ${getStatusClass(ticket.status)}">
+        ${escapeHTML(ticket.status)}
+      </span>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-box">
+        <h4>Issue Description</h4>
+        <p>${escapeHTML(ticket.description)}</p>
+        <br>
+        <h4>Customer Information</h4>
+        <p>Name: ${escapeHTML(ticket.customer_name)}</p>
+        <p>Email: ${escapeHTML(ticket.customer_email)}</p>
+      </div>
+
+      <div class="detail-box">
+        <h4>Ticket Management</h4>
+        <p>Priority: ${escapeHTML(ticket.priority)}</p>
+        <p>Assigned: ${escapeHTML(ticket.assigned_to || "Unassigned")}</p>
+
+        <br>
+
+        <button class="primary-btn" id="assignBtn">
+          Assign to Me
+        </button>
+
+        <br><br>
+
+        <label>Update Status</label>
+        <select id="detailStatus">
+          ${["Open", "Pending", "Resolved", "Closed"].map(s => `
+            <option ${ticket.status === s ? "selected" : ""}>${s}</option>
+          `).join("")}
+        </select>
+
+        <br><br>
+
+        <button class="primary-btn" id="saveStatus">
+          Save Status
+        </button>
+      </div>
+    </div>
+  `;
+
+  $("assignBtn").addEventListener("click", () => {
+    assignToMe(ticket.id);
+  });
+
+  $("saveStatus").addEventListener("click", () => {
+    updateTicket(ticket.id, {
+      status: $("detailStatus").value
     });
   });
 
-  $("search-input").addEventListener("input", renderTickets);
-  $("create-ticket-btn").addEventListener("click", createTicket);
+  showView("detail");
 }
 
-async function startApp() {
-  const { data: { session } } = await client.auth.getSession();
+document.addEventListener("click", event => {
+  const navigation = event.target.closest("[data-view]");
 
-  if (!session) {
-    showLogin();
-    return;
+  if (navigation) {
+    event.preventDefault();
+    showView(navigation.dataset.view);
   }
 
-  currentUser = session.user;
-  setupNavigation();
-  await loadTickets();
-}
+  const viewButton = event.target.closest("[data-open]");
 
-startApp();
+  if (viewButton) {
+    openTicket(viewButton.dataset.open);
+  }
+});
+
+$("ticketForm").addEventListener("submit", createTicket);
+
+$("ticketSearch").addEventListener("input", renderTickets);
+$("priorityFilter").addEventListener("change", renderTickets);
+$("statusFilter").addEventListener("change", renderTickets);
+
+$("globalSearch").addEventListener("input", () => {
+  if (!["tickets", "mine", "pending", "resolved"].includes(currentView)) {
+    showView("tickets");
+  }
+
+  $("ticketSearch").value = $("globalSearch").value;
+  renderTickets();
+});
+
+$("logoutBtn").addEventListener("click", () => {
+  alert("Login authentication will be connected in the next stage.");
+});
+
+loadTickets();
