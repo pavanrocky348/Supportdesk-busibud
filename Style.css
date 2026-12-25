@@ -380,5 +380,136 @@ td {
   .tickets-section,
   .ticket-detail {
     padding: 15px;
+    
+/* Login screen */
+.login-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #f1f5f9;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 32px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.08);
+}
+
+.login-card h1 {
+  color: #172554;
+  margin-bottom: 8px;
+}
+
+.login-card p {
+  color: #778197;
+  margin-bottom: 22px;
+}
+
+.login-card label {
+  display: block;
+  font-size: 13px;
+  margin: 15px 0 7px;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce1eb;
+  border-radius: 8px;
+}
+
+.login-card button {
+  width: 100%;
+  margin-top: 22px;
+}
+
+.error-message {
+  margin-top: 15px;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+.ticket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.ticket-actions button,
+.ticket-actions select,
+#close-detail {
+  padding: 10px 13px;
+  border: 1px solid #dce1eb;
+  border-radius: 7px;
+  background: white;
+}
+
+.ticket-detail h3 {
+  margin: 22px 0 12px;
+}
+
+.messages {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.message {
+  background: #f1f5f9;
+  padding: 15px;
+  border-radius: 9px;
+}
+
+.message p {
+  margin-top: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.internal-note {
+  background: #fff7ed;
+  border-left: 4px solid #f59e0b;
+}
+
+#reply-form textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 13px;
+  border: 1px solid #dce1eb;
+  border-radius: 8px;
+  resize: vertical;
+  margin-bottom: 12px;
+}
+
+#reply-form label {
+  display: block;
+  margin-bottom: 15px;
+  font-size: 13px;
+}
+
+#reply-form button {
+  margin-top: 5px;
+}
+
+@media (max-width: 600px) {
+  .login-card {
+    padding: 24px;
+  }
+
+  .ticket-actions {
+    flex-direction: column;
+  }
+
+  .ticket-actions button,
+  .ticket-actions select {
+    width: 100%;
+  }
+}
+
   }
 }
